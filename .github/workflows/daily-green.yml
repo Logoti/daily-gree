@@ -1,0 +1,28 @@
+name: daily-green
+
+on:
+  schedule:
+    - cron: "0 12 * * *"   # todo dia às 12:00 UTC (9h em Brasília)
+  workflow_dispatch:        # permite rodar manualmente
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gerar commits
+        run: |
+          git config user.name "${{ github.repository_owner }}"
+          git config user.email "${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com"
+
+          N=$(( RANDOM % 3 + 2 ))   # sorteia 2, 3 ou 4
+          for i in $(seq 1 $N); do
+            echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) #$i" >> log.txt
+            git add log.txt
+            git commit -m "chore: update log $(date -u +%F) ($i/$N)"
+          done
+          git push
